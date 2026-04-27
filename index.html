@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C1 BUG EXECUTOR - TARGET MODE</title>
+    <style>
+        body { background-color: #050505; color: #00ff00; font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        .container { width: 90%; max-width: 400px; padding: 25px; border: 2px solid #00ff00; box-shadow: 0 0 20px #00ff00; text-align: center; background: #000; border-radius: 8px; }
+        .glitch { font-size: 1.7em; text-shadow: 2px 2px #ff0000; margin-bottom: 20px; font-weight: bold; }
+        .status-box { background: #111; padding: 8px; border: 1px solid #333; margin-bottom: 15px; font-size: 0.9em; }
+        input { width: 100%; padding: 12px; margin-bottom: 10px; background: #0a0a0a; border: 1px solid #00ff00; color: #0f0; box-sizing: border-box; outline: none; }
+        .btn-group { display: flex; gap: 10px; }
+        button { flex: 1; padding: 15px; background: #00ff00; color: #000; font-weight: bold; border: none; cursor: pointer; transition: 0.3s; }
+        button:active { background: #008800; transform: scale(0.95); }
+        #stopBtn { background: #333; color: #fff; }
+        .log-window { height: 150px; background: #080808; border: 1px solid #333; margin-top: 15px; padding: 10px; overflow-y: auto; text-align: left; font-size: 0.7em; color: #0f0; }
+        .log-entry { margin-bottom: 2px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="glitch">C1 BUG EXECUTOR</div>
+        <div class="status-box">SYSTEM: <span id="status">IDLE</span></div>
+        
+        <input type="number" id="waNumber" placeholder="No WA Target (628xxx...)">
+        <input type="text" id="payloadType" value="C1_PAYLOAD_FORCE" readonly>
+        
+        <div class="btn-group">
+            <button id="execBtn" onclick="startBug()">EXECUTE</button>
+            <button id="stopBtn" onclick="stopBug()">STOP</button>
+        </div>
+
+        <div class="log-window" id="logs">
+            <div class="log-entry">> Waiting for tubles93_txt command...</div>
+        </div>
+        <div style="font-size: 0.6em; margin-top: 10px; color: #444;">V2.0 | ENCRYPTED FE SYSTEM</div>
+    </div>
+
+    <script>
+        let interval;
+        let isRunning = false;
+
+        function startBug() {
+            const num = document.getElementById('waNumber').value;
+            const status = document.getElementById('status');
+            const logs = document.getElementById('logs');
+
+            if (!num || num.length < 10) {
+                alert("Masukkan Nomor WA Target yang benar!");
+                return;
+            }
+
+            if (isRunning) return;
+            isRunning = true;
+            status.innerText = "ATTACKING";
+            status.style.color = "#ff0000";
+
+            const startEntry = document.createElement('div');
+            startEntry.className = 'log-entry';
+            startEntry.innerText = `> TARGET LOCKED: ${num}`;
+            logs.prepend(startEntry);
+
+            interval = setInterval(() => {
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                const code = Math.random().toString(36).substring(7).toUpperCase();
+                entry.innerText = `> SENDING C1-BUG TO ${num}... [${code}]`;
+                logs.prepend(entry);
+
+                // Simulasi Trigger FE ke API WhatsApp (Read-only)
+                fetch(`https://api.whatsapp.com/send?phone=${num}&text=C1_BUG_${code}`, { mode: 'no-cors' }).catch(()=>{});
+
+                if (logs.children.length > 40) logs.lastChild.remove();
+            }, 100);
+        }
+
+        function stopBug() {
+            clearInterval(interval);
+            isRunning = false;
+            document.getElementById('status').innerText = "IDLE";
+            document.getElementById('status').style.color = "#00ff00";
+            const stopEntry = document.createElement('div');
+            stopEntry.className = 'log-entry';
+            stopEntry.style.color = "yellow";
+            stopEntry.innerText = "> EXECUTION HALTED.";
+            document.getElementById('logs').prepend(stopEntry);
+        }
+    </script>
+</body>
+</html>
